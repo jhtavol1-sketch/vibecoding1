@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주간 자금 현황 그래프</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center p-6 sm:p-10">
+
+    <div class="bg-white p-6 sm:p-10 rounded-xl shadow-lg w-full max-w-4xl text-center">
+        <h1 class="text-3xl sm:text-4xl font-bold mb-2 text-gray-800">주간 자금 현황</h1>
+        <p class="text-sm sm:text-base text-gray-600 mb-6">제공된 데이터를 시각화한 그래프입니다.</p>
+
+        <!-- Chart Container -->
+        <div class="relative h-[400px] sm:h-[500px] mb-8">
+            <canvas id="financialChart"></canvas>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button id="toggleRevenue" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-full transition-all duration-300 hover:bg-gray-300 active:scale-95">총 매출액 보이기/숨기기</button>
+            <button id="toggleSettlement" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-full transition-all duration-300 hover:bg-gray-300 active:scale-95">정산 대금 보이기/숨기기</button>
+            <button id="toggleProfit" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-full transition-all duration-300 hover:bg-gray-300 active:scale-95">순손익 보이기/숨기기</button>
+        </div>
+
+        <!-- Data Table (Optional) -->
+        <div class="overflow-x-auto rounded-lg shadow-inner">
+            <table class="w-full text-sm text-gray-500 text-left">
+                <thead class="bg-gray-100 text-gray-700 uppercase">
+                    <tr>
+                        <th scope="col" class="py-3 px-6">주간</th>
+                        <th scope="col" class="py-3 px-6">주간 총 매출액</th>
+                        <th scope="col" class="py-3 px-6">주간 정산 대금</th>
+                        <th scope="col" class="py-3 px-6">주간 순손익</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">1월 5일 ~ 11일</td>
+                        <td class="py-4 px-6">2,494,194</td>
+                        <td class="py-4 px-6">821,987</td>
+                        <td class="py-4 px-6">1,672,207</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">1월 12일 ~ 18일</td>
+                        <td class="py-4 px-6">2,799,199</td>
+                        <td class="py-4 px-6">1,476,340</td>
+                        <td class="py-4 px-6">1,322,859</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">1월 19일 ~ 25일</td>
+                        <td class="py-4 px-6">4,189,109</td>
+                        <td class="py-4 px-6">1,986,785</td>
+                        <td class="py-4 px-6">2,202,324</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">1월 26일 ~ 2월 1일</td>
+                        <td class="py-4 px-6">5,019,998</td>
+                        <td class="py-4 px-6">2,807,860</td>
+                        <td class="py-4 px-6">2,212,138</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">2월 2일 ~ 8일</td>
+                        <td class="py-4 px-6">3,034,455</td>
+                        <td class="py-4 px-6">198,763</td>
+                        <td class="py-4 px-6">2,835,692</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">2월 9일 ~ 15일</td>
+                        <td class="py-4 px-6">4,344,192</td>
+                        <td class="py-4 px-6">2,060,123</td>
+                        <td class="py-4 px-6">2,284,069</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">2월 16일 ~ 22일</td>
+                        <td class="py-4 px-6">3,667,746</td>
+                        <td class="py-4 px-6">1,348,847</td>
+                        <td class="py-4 px-6">2,318,899</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">2월 23일 ~ 3월 1일</td>
+                        <td class="py-4 px-6">4,129,492</td>
+                        <td class="py-4 px-6">3,046,726</td>
+                        <td class="py-4 px-6">1,082,766</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">3월 2일 ~ 8일</td>
+                        <td class="py-4 px-6">2,738,808</td>
+                        <td class="py-4 px-6">35,157</td>
+                        <td class="py-4 px-6">2,703,651</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">3월 9일 ~ 15일</td>
+                        <td class="py-4 px-6">4,139,811</td>
+                        <td class="py-4 px-6">4,139,811</td>
+                        <td class="py-4 px-6">0</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">3월 16일 ~ 22일</td>
+                        <td class="py-4 px-6">2,600,007</td>
+                        <td class="py-4 px-6">19,835</td>
+                        <td class="py-4 px-6">2,580,172</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">3월 23일 ~ 29일</td>
+                        <td class="py-4 px-6">3,790,815</td>
+                        <td class="py-4 px-6">713,976</td>
+                        <td class="py-4 px-6">3,076,839</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">3월 30일 ~ 4월 5일</td>
+                        <td class="py-4 px-6">2,851,753</td>
+                        <td class="py-4 px-6">1,708,299</td>
+                        <td class="py-4 px-6">1,143,454</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">4월 6일 ~ 12일</td>
+                        <td class="py-4 px-6">2,470,511</td>
+                        <td class="py-4 px-6">912,880</td>
+                        <td class="py-4 px-6">1,557,631</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">4월 13일 ~ 19일</td>
+                        <td class="py-4 px-6">3,922,249</td>
+                        <td class="py-4 px-6">602,390</td>
+                        <td class="py-4 px-6">3,319,859</td>
+                    </tr>
+                    <tr class="bg-gray-50 border-b">
+                        <td class="py-4 px-6">4월 20일 ~ 26일</td>
+                        <td class="py-4 px-6">4,233,394</td>
+                        <td class="py-4 px-6">2,781,831</td>
+                        <td class="py-4 px-6">1,451,563</td>
+                    </tr>
+                    <tr class="bg-white border-b">
+                        <td class="py-4 px-6">4월 27일 ~ 5월 3일</td>
+                        <td class="py-4 px-6">2,233,966</td>
+                        <td class="py-4 px-6">842,748</td>
+                        <td class="py-4 px-6">1,391,218</td>
+                    </tr>
+                    <tr class="bg-gray-50">
+                        <td class="py-4 px-6">5월 4일 ~ 10일</td>
+                        <td class="py-4 px-6">2,150,382</td>
+                        <td class="py-4 px-6">0</td>
+                        <td class="py-4 px-6">2,150,382</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            const labels = [
+                '1월 5일 ~ 11일', '1월 12일 ~ 18일', '1월 19일 ~ 25일', '1월 26일 ~ 2월 1일',
+                '2월 2일 ~ 8일', '2월 9일 ~ 15일', '2월 16일 ~ 22일', '2월 23일 ~ 3월 1일',
+                '3월 2일 ~ 8일', '3월 9일 ~ 15일', '3월 16일 ~ 22일', '3월 23일 ~ 29일',
+                '3월 30일 ~ 4월 5일', '4월 6일 ~ 12일', '4월 13일 ~ 19일', '4월 20일 ~ 26일',
+                '4월 27일 ~ 5월 3일', '5월 4일 ~ 10일'
+            ];
+
+            const revenueData = [2494194, 2799199, 4189109, 5019998, 3034455, 4344192, 3667746, 4129492, 2738808, 4139811, 2600007, 3790815, 2851753, 2470511, 3922249, 4233394, 2233966, 2150382];
+            const settlementData = [821987, 1476340, 1986785, 2807860, 198763, 2060123, 1348847, 3046726, 35157, 4139811, 19835, 713976, 1708299, 912880, 602390, 2781831, 842748, 0];
+            const profitData = [1672207, 1322859, 2202324, 2212138, 2835692, 2284069, 2318899, 1082766, 2703651, 0, 2580172, 3076839, 1143454, 1557631, 3319859, 1451563, 1391218, 2150382];
+
+            const ctx = document.getElementById('financialChart').getContext('2d');
+
+            const myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '주간 총 매출액 (원)',
+                            data: revenueData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            fill: false,
+                            tension: 0.2
+                        },
+                        {
+                            label: '주간 정산 대금 (원)',
+                            data: settlementData,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                            fill: false,
+                            tension: 0.2
+                        },
+                        {
+                            label: '주간 순손익 (원)',
+                            data: profitData,
+                            borderColor: '#22c55e',
+                            backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                            fill: false,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '금액 (원)',
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '주간',
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toLocaleString() + ' 원';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Toggle button functionality
+            const toggleRevenue = document.getElementById('toggleRevenue');
+            const toggleSettlement = document.getElementById('toggleSettlement');
+            const toggleProfit = document.getElementById('toggleProfit');
+
+            toggleRevenue.addEventListener('click', () => toggleDataset(0));
+            toggleSettlement.addEventListener('click', () => toggleDataset(1));
+            toggleProfit.addEventListener('click', () => toggleDataset(2));
+
+            function toggleDataset(index) {
+                const dataset = myChart.data.datasets[index];
+                dataset.hidden = !dataset.hidden;
+                myChart.update();
+            }
+        });
+    </script>
+
+</body>
+</html>
